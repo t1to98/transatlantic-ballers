@@ -20,12 +20,12 @@ const weekOptions = [...periods].reverse().map(week => ({
   relative: week === latest ? 'This Week' : week === latest - 1 ? 'Last Week' : undefined,
 }));
 const options = [
-  { key: 'season', label: 'Season to date', note: season.note },
   ...(recent ? [{
-    key: 'recent', label: 'Last 2 full weeks', detail: recent.range,
+    key: 'recent', label: 'Rolling average', detail: 'Last 2 weeks',
     note: recent.range + ' combined.' + (recent.rows.some(row => row.score === null)
       ? ' Some shooting totals are awaiting verification. Overall ranks need all eight categories.' : ''),
   }] : []),
+  { key: 'season', label: 'Season to date', note: season.note },
   ...weekOptions,
 ];
 const data=[season.rows,...weeks.map(w=>standings([w]))];
@@ -87,7 +87,7 @@ const data=[season.rows,...weeks.map(w=>standings([w]))];
   <div class="scroll"><svg id="chart" viewBox="0 0 1000 384" role="group" aria-label="Weekly team rankings"></svg></div>
   <div id="point-tip" class="chart-tip" role="tooltip" hidden></div>
 </section>
-<footer><p><strong>How rankings work.</strong> Counting stats are divided by player-games. The recent view combines the last two completed scoring periods. Multi-week FG% and FT% use total makes divided by total attempts. Weekly shooting uses Fantrax percentages at full available precision. Ties share the average of the ranks they occupy. Each category earns 13 minus its rank in roto points, for a maximum of 96.</p></footer></main>
+<footer><p><strong>How rankings work.</strong> Counting stats are divided by player-games. The rolling average combines the last two completed scoring periods. Multi-week FG% and FT% use total makes divided by total attempts. Weekly shooting uses Fantrax percentages at full available precision. Ties share the average of the ranks they occupy. Each category earns 13 minus its rank in roto points, for a maximum of 96.</p></footer></main>
 <PeriodDialog options={options} selected={String(latest)} />
 {recent && <script type="application/json" id="recent-rows" set:html={JSON.stringify(recent.rows).replaceAll('<','\\u003c')}></script>}
 <script type="application/json" id="data" data-weeks={JSON.stringify(periods)} data-roster-base={rosterBase} set:html={JSON.stringify(data).replaceAll('<','\\u003c')}></script>
