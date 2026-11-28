@@ -20,12 +20,12 @@ const weekOptions = [...periods].reverse().map(week => ({
   relative: week === latest ? 'This Week' : week === latest - 1 ? 'Last Week' : undefined,
 }));
 const options = [
+  { key: 'season', label: 'Season to date', note: season.note },
   ...(recent ? [{
-    key: 'recent', label: 'Rolling average', detail: 'Last 2 weeks',
+    key: 'recent', label: '2-Week Rolling', detail: recent.range,
     note: recent.range + ' combined.' + (recent.rows.some(row => row.score === null)
       ? ' Some shooting totals are awaiting verification. Overall ranks need all eight categories.' : ''),
   }] : []),
-  { key: 'season', label: 'Season to date', note: season.note },
   ...weekOptions,
 ];
 const data=[season.rows,...weeks.map(w=>standings([w]))];
