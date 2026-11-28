@@ -7,6 +7,11 @@ import leagueCrest from '../assets/league-crest.png';
 import {categories,normalize,rosterBase} from '../lib/fantrax';
 import {recentStandings,seasonStandings,standings} from '../lib/rankings';
 import shootingVerification from '../../data/2026-27/shooting-verification.json';
+import lastUpdate from '../../data/2026-27/last-update.json';
+const updateLabel = new Intl.DateTimeFormat('en-US', {
+  month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit',
+  timeZone: 'America/New_York', timeZoneName: 'short',
+}).format(new Date(lastUpdate.updatedAt));
 const crest = await getImage({ src: leagueCrest, width: 256, format: 'webp', quality: 90 });
 const raw=import.meta.glob('../../data/2026-27/raw/week-*.json',{eager:true,query:'?raw',import:'default'});
 const weeks=Object.entries(raw).map(([path,s])=>normalize(s as string,Number(path.match(/week-(\d+)/)![1]))).sort((a,b)=>a.period-b.period);
@@ -87,7 +92,9 @@ const data=[season.rows,...weeks.map(w=>standings([w]))];
   <div class="scroll"><svg id="chart" viewBox="0 0 1000 384" role="group" aria-label="Weekly team rankings"></svg></div>
   <div id="point-tip" class="chart-tip" role="tooltip" hidden></div>
 </section>
-<footer><p><strong>How rankings work.</strong> Counting stats are divided by player-games. The rolling average combines the last two completed scoring periods. Multi-week FG% and FT% use total makes divided by total attempts. Weekly shooting uses Fantrax percentages at full available precision. Ties share the average of the ranks they occupy. Each category earns 13 minus its rank in roto points, for a maximum of 96.</p></footer></main>
+<footer><p><strong>How rankings work.</strong> Counting stats are divided by player-games. The rolling average combines the last two completed scoring periods. Multi-week FG% and FT% use total makes divided by total attempts. Weekly shooting uses Fantrax percentages at full available precision. Ties share the average of the ranks they occupy. Each category earns 13 minus its rank in roto points, for a maximum of 96.</p>
+  <p>Fantrax stats last updated <time datetime={lastUpdate.updatedAt}>{updateLabel}</time>.</p>
+</footer></main>
 <PeriodDialog options={options} selected={String(latest)} />
 {recent && <script type="application/json" id="recent-rows" set:html={JSON.stringify(recent.rows).replaceAll('<','\\u003c')}></script>}
 <script type="application/json" id="data" data-weeks={JSON.stringify(periods)} data-roster-base={rosterBase} set:html={JSON.stringify(data).replaceAll('<','\\u003c')}></script>

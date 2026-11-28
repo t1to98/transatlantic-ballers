@@ -23,7 +23,7 @@ jobs:
         run: node scripts/refresh.ts
       - name: Commit complete backfill
         run: |
-          git add data/2026-27/raw
+          git add data/2026-27/raw data/2026-27/last-update.json
           git diff --cached --quiet && exit 0
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh validated Fantrax snapshots'
           git push

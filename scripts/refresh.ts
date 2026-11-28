@@ -2,6 +2,11 @@ import {readFile, writeFile} from 'node:fs/promises';
 import {request,normalize} from '../src/lib/fantrax.ts';
 import {weeklyShooting, type VerifiedWeek} from '../src/lib/shooting.ts';
 const dir='data/2026-27/raw';
+const freshnessPath = 'data/2026-27/last-update.json';
+const lastUpdate = await readFile(freshnessPath, 'utf8').catch(error => {
+  if (error.code === 'ENOENT') return null;
+  throw error;
+});
 const {resolvedWeeks}: {resolvedWeeks: VerifiedWeek[]} = JSON.parse(
   await readFile('data/2026-27/shooting-verification.json','utf8')
 );
@@ -26,6 +31,10 @@ for(let p=1;p<=latest.period;p++){
       console.warn(`::warning file=${path}::Week ${p}, team ${team.teamId}: check the shooting totals against Fantrax Season Stats.`);
     }
   }
-  pending.set(path,raw);
+  if (raw !== old) pending.set(path,raw);
 }
 for(const [path,raw] of pending)await writeFile(path,raw);
+if (pending.size || lastUpdate === null) {
+  const updatedAt = new Date().toISOString();
+  await writeFile(freshnessPath, JSON.stringify({ updatedAt }, null, 2) + '\n');
+}
