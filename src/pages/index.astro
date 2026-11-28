@@ -22,7 +22,7 @@ const weekOptions = [...periods].reverse().map(week => ({
 const options = [
   { key: 'season', label: 'Season to date', note: season.note },
   ...(recent ? [{
-    key: 'recent', label: '2-Week Rolling', detail: recent.range,
+    key: 'recent', label: 'Rolling Avg', detail: '2 Weeks',
     note: recent.range + ' combined.' + (recent.rows.some(row => row.score === null)
       ? ' Some shooting totals are awaiting verification. Overall ranks need all eight categories.' : ''),
   }] : []),
