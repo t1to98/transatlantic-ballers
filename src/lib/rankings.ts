@@ -43,3 +43,13 @@ export function seasonStandings(weeks: Week[], verified: VerifiedWeek[]) {
   }
   return { rows: current, note: 'Some shooting totals are awaiting verification. Overall ranks need all eight categories.' };
 }
+
+export function recentStandings(weeks: Week[], verified: VerifiedWeek[]) {
+  // Only compare the two consecutive, completed periods immediately before the open week.
+  const window = weeks.slice(-3);
+  if (window.length !== 3) return null;
+  const [first, second, current] = window;
+  if (first.period + 1 !== second.period || second.period + 1 !== current.period) return null;
+  const rows = standings([first, second], verified);
+  return { rows, range: `Weeks ${first.period}–${second.period}` };
+}

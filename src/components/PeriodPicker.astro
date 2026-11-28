@@ -8,10 +8,15 @@ const latest = periods.at(-1);
     <span aria-hidden="true">‹</span>
   </button>
   <button type="button" class="period-field" id="nav-period" aria-haspopup="dialog" aria-controls="period-dialog" aria-expanded="false">
-    <span class="period-label">{latest === undefined ? 'Season to date' : `Week ${latest} • Current`}</span>
+    <span class="period-label"><span class="week-prefix">{latest !== undefined && `Week ${latest} • `}</span><span class="period-name">{latest === undefined ? 'Season to date' : 'This Week'}</span></span>
   </button>
-  <button type="button" class="week-step" data-step="1" aria-label="Go to season to date">
+  <button type="button" class="week-step" data-step="1" aria-label="Next period">
     <span aria-hidden="true">›</span>
   </button>
-  <button type="button" class="season-shortcut" data-return-current hidden>Back to Week {latest}</button>
+  <button type="button" class="season-shortcut" data-return-week hidden>
+    <span>Back to This Week</span>
+    <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5.5 3 2.5 6l3 3M3 6h6a4 4 0 0 1 0 8H7"/>
+    </svg>
+  </button>
 </div>

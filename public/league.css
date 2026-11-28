@@ -206,7 +206,8 @@ th[aria-sort="descending"] button::after {
   --picker-disabled: #606060;
 }
 .season-shortcut { border: 0; padding: 6px 12px; font-size: .9em; white-space: nowrap; color: #bcbcbc; }
-@media (max-width: 560px) {
+.season-shortcut svg { margin-inline-start: 2px; vertical-align: -.12em; }
+@media (max-width: 620px) {
   .nav-inner { padding-inline: clamp(8px, 2.5vw, 14px); }
   .nav-sections { display: none; }
   .nav-inner .period-picker { width: 100%; font-size: 14px; }
@@ -214,7 +215,10 @@ th[aria-sort="descending"] button::after {
   .nav-inner .period-field { min-height: 44px; }
   .nav-inner .season-shortcut { min-height: 44px; margin-inline-start: auto; padding-inline: clamp(6px, 2vw, 12px); }
 }
-@media (max-width: 360px) {
+@media (max-width: 430px) {
+  .period-picker:has([data-return-week]:not([hidden])) .week-prefix { display: none; }
+}
+@media (max-width: 390px) {
   .nav-inner .period-picker { gap: 0; }
   .nav-inner .period-field { min-width: 0; padding-inline: 12px; font-size: 13px; }
   .nav-inner .season-shortcut { padding-inline: 6px; font-size: 12px; }

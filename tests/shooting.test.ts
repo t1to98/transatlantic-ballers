@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { weeklyShooting, seasonPercentage, type VerifiedWeek } from '../src/lib/shooting.ts';
-import { seasonStandings } from '../src/lib/rankings.ts';
+import { normalize } from '../src/lib/fantrax.ts';
+import { recentStandings, seasonStandings } from '../src/lib/rankings.ts';
 
 const team = {
   teamId: 'ni62wxhhmtyse8hs', teamName: 'Which Anthony?', gamesPlayed: 35,
@@ -49,4 +50,25 @@ test('a later ambiguous week keeps the entire table on a disclosed verified cuto
   const result = seasonStandings([first, {period: 2, teams: [ambiguous]}], []);
   assert.match(result.note, /Through Week 1/);
   assert.deepEqual(result.rows, seasonStandings([first], []).rows);
+});
+
+test('recent form pools exactly the last two consecutive completed weeks', () => {
+  const weeks = Array.from({length: 6}, (_, i) => normalize(readFileSync(
+    new URL(`../data/2026-27/raw/week-${i + 1}.json`, import.meta.url), 'utf8'), i + 1));
+  const {resolvedWeeks} = JSON.parse(readFileSync(
+    new URL('../data/2026-27/shooting-verification.json', import.meta.url), 'utf8'));
+  assert.equal(recentStandings(weeks.slice(0, 2), resolvedWeeks), null);
+  assert.equal(recentStandings([weeks[1], weeks[3], weeks[5]], resolvedWeeks), null);
+  const recent = recentStandings(weeks, resolvedWeeks)!;
+  assert.equal(recent.range, 'Weeks 4–5');
+  for (const row of recent.rows) {
+    const lines = weeks.slice(3, 5).map(w => w.teams.find(t => t.teamId === row.id)!);
+    const gp = lines[0].gamesPlayed + lines[1].gamesPlayed;
+    assert.equal(row.gp, gp);
+    assert.equal(row.values[3], (lines[0].totals.PTS + lines[1].totals.PTS) / gp);
+    const shots = lines.map((t, i) => weeklyShooting(t, resolvedWeeks.find((v: VerifiedWeek) =>
+      v.teamId === t.teamId && v.period === i + 4)));
+    for (const [i, kind] of [[0, 'fg'], [2, 'ft']] as const)
+      assert.equal(row.values[i], seasonPercentage(shots, kind));
+  }
 });

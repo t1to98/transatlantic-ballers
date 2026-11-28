@@ -5,8 +5,9 @@ import { showChartPeriod } from './weekly-chart';
 function rosterUrl(teamId){
   return rosterBase+';teamId='+encodeURIComponent(teamId);
 }
-const latestWeek = periodNumbers.at(-1);
-let currentPeriod = latestWeek ?? 0;
+const latestWeek = String(periodNumbers.at(-1));
+let currentPeriod = latestWeek;
+let lastViewedWeek = latestWeek;
 let bestFirst=true;
 let sort=-1, production=false;
 function renderTable(){
@@ -49,34 +50,46 @@ function renderTable(){
 }
 const picker = document.querySelector('.period-picker');
 const trigger = picker.querySelector('.period-field');
-const returnButton = picker.querySelector('[data-return-current]');
+const returnButton = picker.querySelector('[data-return-week]');
 const stepButtons = picker.querySelectorAll('[data-step]');
 const dialog = document.getElementById('period-dialog');
 const options = [...dialog.querySelectorAll('[data-period]')];
-const periodOrder = [...periodNumbers, 0];
+const byPeriod = new Map(options.map(option => [option.dataset.period, option]));
+const periodOrder = [...byPeriod.keys()].reverse();
 function stepTo(direction) {
   return periodOrder[periodOrder.indexOf(currentPeriod) + direction];
 }
-function showPeriod(week) {
-  if (!rowsByPeriod.has(week)) return;
-  currentPeriod = week;
-  const label = week === 0 ? 'Season to date' : 'Week ' + week + (week === latestWeek ? ' • Current' : '');
-  for (const option of options) option.setAttribute('aria-pressed', String(Number(option.dataset.period) === week));
-  picker.querySelector('.period-label').textContent = label;
-  returnButton.hidden = latestWeek === undefined || week === latestWeek;
+function returnWeek() {
+  return currentPeriod === 'recent' || currentPeriod === 'season' ? lastViewedWeek : latestWeek;
+}
+function showPeriod(period) {
+  const rows = rowsByPeriod.get(period);
+  const option = byPeriod.get(period);
+  if (!rows || !option) return;
+  currentPeriod = period;
+  const weekly = period !== 'recent' && period !== 'season';
+  if (weekly) lastViewedWeek = period;
+  const { label, relative, note } = option.dataset;
+  for (const item of options) item.setAttribute('aria-pressed', String(item === option));
+  picker.querySelector('.week-prefix').textContent = relative ? label + ' • ' : '';
+  picker.querySelector('.period-name').textContent = relative || label;
+  const target = byPeriod.get(returnWeek());
+  returnButton.hidden = !target || returnWeek() === period;
+  if (target) returnButton.querySelector('span').textContent = 'Back to ' + (target.dataset.relative || target.dataset.label);
   for (const button of stepButtons) {
-    const direction = Number(button.dataset.step);
-    const next = stepTo(direction);
-    button.disabled = next === undefined;
-    const label = next === 0 ? 'Go to season to date' : week === 0 && direction < 0 ? 'Go to latest week' : direction > 0 ? 'Next week' : 'Previous week';
-    button.setAttribute('aria-label', label);
-    button.title = button.disabled ? '' : label;
+    const next = byPeriod.get(stepTo(Number(button.dataset.step)));
+    button.disabled = !next;
+    const name = next ? 'Go to ' + (next.dataset.relative || next.dataset.label) : 'No further periods';
+    button.setAttribute('aria-label', name);
+    button.title = next ? name : '';
   }
-  for (const note of document.querySelectorAll('#note, #spread-note'))
-    note.hidden = week !== 0 || !note.textContent.trim();
+  for (const element of document.querySelectorAll('#note, #spread-note')) {
+    element.textContent = note || '';
+    element.hidden = !note;
+  }
   renderTable();
-  renderSpread(rowsByPeriod.get(week));
-  showChartPeriod(week);
+  renderSpread(rows);
+  showChartPeriod(weekly ? Number(period) : 0);
 }
 trigger.addEventListener('click', () => {
   trigger.focus({ preventScroll: true });
@@ -85,14 +98,14 @@ trigger.addEventListener('click', () => {
   dialog.querySelector('[aria-pressed="true"]').focus();
 });
 returnButton.addEventListener('click', () => {
-  showPeriod(latestWeek);
+  showPeriod(returnWeek());
   trigger.focus({ preventScroll: true });
 });
 for (const button of stepButtons)
   button.addEventListener('click', () => showPeriod(stepTo(Number(button.dataset.step))));
 for (const option of options) {
   option.addEventListener('click', () => {
-    showPeriod(Number(option.dataset.period));
+    showPeriod(option.dataset.period);
     dialog.close();
   });
 }

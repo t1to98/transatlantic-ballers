@@ -1,7 +1,7 @@
 ---
-interface Props { periods: number[] }
-const { periods } = Astro.props;
-const latest = periods.at(-1);
+interface Option { key: string; label: string; relative?: string; detail?: string; note?: string }
+interface Props { options: Option[]; selected: string }
+const { options, selected } = Astro.props;
 ---
 <dialog id="period-dialog" aria-labelledby="period-dialog-title">
   <div class="period-sheet">
@@ -12,10 +12,10 @@ const latest = periods.at(-1);
       </button>
     </header>
     <div class="period-options">
-      <button type="button" data-period="0" aria-pressed={latest === undefined}>Season to date</button>
-      {[...periods].reverse().map(week =>
-        <button type="button" data-period={week} aria-pressed={week === latest}>
-          Week {week}{week === latest && <small>Current</small>}
+      {options.map(option =>
+        <button type="button" data-period={option.key} data-label={option.label}
+          data-relative={option.relative} data-note={option.note} aria-pressed={option.key === selected}>
+          {option.label}{(option.relative || option.detail) && <small>{option.relative || option.detail}</small>}
         </button>
       )}
     </div>
