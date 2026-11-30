@@ -27,7 +27,7 @@ const weekOptions = [...periods].reverse().map(week => ({
 const options = [
   { key: 'season', label: 'Season to date', note: season.note },
   ...(recent ? [{
-    key: 'recent', label: 'Rolling Avg', detail: '2 Weeks',
+    key: 'recent', label: 'Rolling Avg', detail: 'Last 2 weeks',
     note: recent.range + ' combined.' + (recent.rows.some(row => row.score === null)
       ? ' Some shooting totals are awaiting verification. Overall ranks need all eight categories.' : ''),
   }] : []),
@@ -52,7 +52,7 @@ const data=[season.rows,...weeks.map(w=>standings([w]))];
   <div class="section-heading">
     <h2 id="power-heading">Power rankings</h2>
     <div class="view-toggle" role="group" aria-label="Power rankings display">
-      <button type="button" id="rank" aria-pressed="true">Total rank</button>
+      <button type="button" id="rank" aria-pressed="true">Overall</button>
       <button type="button" id="production" aria-pressed="false">Per game</button>
     </div>
   </div>
