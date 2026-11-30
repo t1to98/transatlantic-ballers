@@ -52,13 +52,23 @@ const data=[season.rows,...weeks.map(w=>standings([w]))];
   <div class="section-heading">
     <h2 id="power-heading">Power rankings</h2>
     <div class="view-toggle" role="group" aria-label="Power rankings display">
-      <button type="button" id="rank" aria-pressed="true">Rank</button>
+      <button type="button" id="rank" aria-pressed="true">Total rank</button>
       <button type="button" id="production" aria-pressed="false">Per game</button>
     </div>
   </div>
 <p id="note" hidden></p>
 <div class="scroll"><table><thead><tr><th><button data-sort="-1">Rank</button></th><th>Team</th><th>Roto</th><th>GP</th>{categories.map((c,i)=><th><button data-sort={i}>{c}</button></th>)}</tr></thead><tbody></tbody></table></div>
-<div class="key">Category rank {['1–3','4–6','7–9','10–12'].map((v,i)=><span><b class={'tier'+i}></b>{v}</span>)}</div></section>
+<div class="key">Rank by totals {['1–3','4–6','7–9','10–12'].map((v,i)=><span><b class={'tier'+i}></b>{v}</span>)}</div>
+<div id="table-tip" class="chart-tip" role="tooltip" hidden>
+  <table>
+    <caption><span class="tip-heading"><span data-team-name></span><span data-rank-gap role="img" hidden></span></span></caption>
+    <thead><tr><th scope="col">Rank</th><th scope="col" data-category></th><td></td></tr></thead>
+    <tbody>
+      <tr><td data-tip-rank></td><td></td><th scope="row">Total</th></tr>
+      <tr><td data-tip-rank></td><td></td><th scope="row">Per game</th></tr>
+    </tbody>
+  </table>
+</div></section>
 <section id="spread" aria-labelledby="spread-heading">
   <div class="section-heading">
     <h2 id="spread-heading">Category spread</h2>
@@ -92,7 +102,7 @@ const data=[season.rows,...weeks.map(w=>standings([w]))];
   <div class="scroll"><svg id="chart" viewBox="0 0 1000 384" role="group" aria-label="Weekly team rankings"></svg></div>
   <div id="point-tip" class="chart-tip" role="tooltip" hidden></div>
 </section>
-<footer><p><strong>How rankings work.</strong> Counting stats are divided by player-games. The rolling average combines the last two completed scoring periods. Multi-week FG% and FT% use total makes divided by total attempts. Weekly shooting uses Fantrax percentages at full available precision. Ties share the average of the ranks they occupy. Each category earns 13 minus its rank in roto points, for a maximum of 96.</p>
+<footer><p><strong>How rankings work.</strong> The table ranks all 12 teams by their totals for the selected period and their actual FG% and FT%. Per game shows counting stats divided by player-games. The cell colors and roto scores follow the total ranks. The weekly chart and category spread compare per-game production. The rolling average covers the last two completed periods. Multi-week shooting percentages use total makes divided by total attempts. Ties share their occupied ranks. Each category earns 13 minus its rank in roto points, for a maximum of 96.</p>
   <p>Fantrax stats last updated <time datetime={lastUpdate.updatedAt}>{updateLabel}</time>.</p>
 </footer></main>
 <PeriodDialog options={options} selected={String(latest)} />

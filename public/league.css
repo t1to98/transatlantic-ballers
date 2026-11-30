@@ -78,8 +78,41 @@
   color: var(--ink);
   font-size: 12px;
 }
+#power td:has(.stat-detail) { padding: 0; }
+.stat-detail {
+  display: block; width: 100%; padding: 5px 6px; border: 0; border-radius: 0;
+  color: inherit; font: inherit; cursor: pointer;
+}
+.stat-detail.inspected, .stat-detail:focus-visible { outline: 1px solid currentColor; outline-offset: -1px; }
+@media (max-width: 600px) { .stat-detail { padding: 4px; } }
 .chart-tip strong { display: block; font-size: 13px; }
 .chart-tip div:first-of-type { color: #666; }
+#table-tip { width: max-content; padding: 9px 11px; line-height: 1.35; }
+#table-tip table { width: auto; border-collapse: collapse; font-size: 12px; }
+#table-tip caption { padding-bottom: 5px; font-size: 13px; font-weight: 650; white-space: nowrap; }
+.tip-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+[data-rank-gap] { font-size: 12px; }
+[data-rank-gap]::before {
+  content: "";
+  display: inline-block;
+  margin-inline-end: 3px;
+  vertical-align: .2em;
+  border-inline: 3px solid transparent;
+  border-bottom: 4px solid currentColor;
+}
+[data-rank-gap][data-direction="up"] { color: #267047; }
+[data-rank-gap][data-direction="down"] { color: #ac3d33; }
+[data-rank-gap][data-direction="down"]::before { transform: rotate(180deg); }
+#table-tip :is(th, td) {
+  position: static; min-width: 0; max-width: none; padding: 2px 0;
+  border: 0; text-align: left; vertical-align: baseline; white-space: nowrap;
+  font-size: inherit; line-height: inherit; font-weight: 450;
+}
+#table-tip thead :is(th, td) { border-bottom: 1px solid #e8e8e8; }
+#table-tip tr > :first-child { padding-inline: 5px; text-align: center; }
+#table-tip tr > * + * { padding-inline-start: 9px; }
+#table-tip thead th { color: #666; font-size: 9px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+#table-tip th[scope="row"] { color: #626262; }
 #spread > p, footer p { color: #767676; }
 #chart .muted { opacity: .13; }
 #chart .highlighted .trajectory { stroke-width: 3.5; }
@@ -111,7 +144,7 @@ th[aria-sort="descending"] button::after {
   border-top: 4px solid currentColor;
 }
 
-#power table tr > :first-child {
+#power .scroll table tr > :first-child {
   width: 1%;
   padding-inline: 3px;
   white-space: nowrap;

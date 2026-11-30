@@ -72,3 +72,18 @@ test('recent form pools exactly the last two consecutive completed weeks', () =>
       assert.equal(row.values[i], seasonPercentage(shots, kind));
   }
 });
+
+test('table ranks and roto use totals while production ranks use player-games', () => {
+  const box = (teamId: string, gamesPlayed: number, count: number) => ({
+    teamId, teamName: teamId, gamesPlayed,
+    totals: {'FG%': .5, 'FT%': .8, '3PM': count, PTS: count * 4, REB: count, AST: count, STL: count, BLK: count},
+  });
+  const weeks = [{period: 1, teams: [box('a', 4, 8), box('b', 2, 6), box('c', 3, 6)]}];
+  const [a,b,c] = seasonStandings(weeks, []).rows;
+  assert.deepEqual([a.totals[3], a.values[3]], [32, 8]);
+  assert.deepEqual([a.byTotal.ranks[3], b.byTotal.ranks[3], c.byTotal.ranks[3]], [1, 2.5, 2.5]);
+  assert.deepEqual([a.ranks[3], b.ranks[3], c.ranks[3]], [2.5, 1, 2.5]);
+  assert.equal(a.byTotal.score, 6 * 12 + 2 * 11);
+  assert.deepEqual([a.byTotal.rank, a.rank, b.rank], [1, 2.5, 1]);
+  assert.equal(a.byTotal.ranks[0], a.ranks[0]);
+});

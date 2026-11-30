@@ -1,6 +1,7 @@
-import { periodNumbers, rowsByPeriod, rosterBase } from './league-data';
+import { periodNumbers, rankTierClass, rowsByPeriod, rosterBase } from './league-data';
 import { renderSpread } from './category-spread';
 import { showChartPeriod } from './weekly-chart';
+import { closeTableDetail, detailButton } from './table-detail';
 
 function rosterUrl(teamId){
   return rosterBase+';teamId='+encodeURIComponent(teamId);
@@ -11,8 +12,9 @@ let lastViewedWeek = latestWeek;
 let bestFirst=true;
 let sort=-1, production=false;
 function renderTable(){
+  closeTableDetail();
   const rows=[...rowsByPeriod.get(currentPeriod)];
-  const sortValue=t=>sort<0?t.rank:production?t.values[sort]:t.ranks[sort];
+  const sortValue=t=>sort<0?t.byTotal.rank:production?t.values[sort]:t.byTotal.ranks[sort];
   const ascending=production && sort>=0 ? !bestFirst : bestFirst;
   rows.sort((a,b)=>{
     const left=sortValue(a), right=sortValue(b);
@@ -20,11 +22,11 @@ function renderTable(){
     if(right===null && left!==null)return -1;
     return (ascending?1:-1)*(left-right)||a.name.localeCompare(b.name);
   });
-  const body=document.querySelector('tbody');
+  const body=document.querySelector('#power .scroll tbody');
   body.replaceChildren();
   for(const t of rows){
     const row=body.insertRow();
-    row.insertCell().textContent=t.rank??'—';
+    row.insertCell().textContent=t.byTotal.rank??'—';
     const roster=document.createElement('a');
     roster.href=rosterUrl(t.id);
     roster.target='_blank';
@@ -32,14 +34,12 @@ function renderTable(){
     roster.textContent=t.name;
     roster.title='Open '+t.name+' on Fantrax (new tab)';
     row.insertCell().append(roster);
-    row.insertCell().textContent=t.score??'—';
+    row.insertCell().textContent=t.byTotal.score??'—';
     row.insertCell().textContent=t.gp;
-    t.ranks.forEach((r,i)=>{
+    t.byTotal.ranks.forEach((r,i)=>{
       const cell=row.insertCell();
-      if(r===null && (!production || t.values[i]===null)){cell.textContent='—';return;}
-      if(r!==null)cell.className='tier'+Math.min(3,Math.floor((Math.ceil(r)-1)/3));
-      const percent=i===0||i===2;
-      cell.textContent=production?(percent?(100*t.values[i]).toFixed(2)+'%':t.values[i].toFixed(2)):r;
+      cell.className = rankTierClass(r);
+      cell.append(detailButton(t,i,production));
     });
   }
   for(const button of document.querySelectorAll('[data-sort]')){
