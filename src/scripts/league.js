@@ -6,7 +6,7 @@ import { closeTableDetail, detailButton } from './table-detail';
 function rosterUrl(teamId){
   return rosterBase+';teamId='+encodeURIComponent(teamId);
 }
-const latestWeek = String(periodNumbers.at(-1));
+let latestWeek = String(periodNumbers.at(-1));
 let currentPeriod = latestWeek;
 let lastViewedWeek = latestWeek;
 let bestFirst=true;
@@ -53,9 +53,9 @@ const trigger = picker.querySelector('.period-field');
 const returnButton = picker.querySelector('[data-return-week]');
 const stepButtons = picker.querySelectorAll('[data-step]');
 const dialog = document.getElementById('period-dialog');
-const options = [...dialog.querySelectorAll('[data-period]')];
-const byPeriod = new Map(options.map(option => [option.dataset.period, option]));
-const periodOrder = [...byPeriod.keys()].reverse();
+let options = [...dialog.querySelectorAll('[data-period]')];
+let byPeriod = new Map(options.map(option => [option.dataset.period, option]));
+let periodOrder = [...byPeriod.keys()].reverse();
 function stepTo(direction) {
   return periodOrder[periodOrder.indexOf(currentPeriod) + direction];
 }
@@ -103,11 +103,20 @@ returnButton.addEventListener('click', () => {
 });
 for (const button of stepButtons)
   button.addEventListener('click', () => showPeriod(stepTo(Number(button.dataset.step))));
-for (const option of options) {
-  option.addEventListener('click', () => {
-    showPeriod(option.dataset.period);
-    dialog.close();
-  });
+dialog.addEventListener('click', event => {
+  const option = event.target.closest('[data-period]');
+  if (!option) return;
+  showPeriod(option.dataset.period);
+  dialog.close();
+});
+export function refreshView() {
+  const previous = latestWeek;
+  latestWeek = String(periodNumbers.at(-1));
+  options = [...dialog.querySelectorAll('[data-period]')];
+  byPeriod = new Map(options.map(option => [option.dataset.period, option]));
+  periodOrder = [...byPeriod.keys()].reverse();
+  if (lastViewedWeek === previous) lastViewedWeek = latestWeek;
+  showPeriod(currentPeriod === previous ? latestWeek : currentPeriod);
 }
 dialog.querySelector('.close-period').addEventListener('click', () => dialog.close());
 dialog.addEventListener('click', event => {

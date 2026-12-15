@@ -251,7 +251,7 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('#motion [data
   });
 }
 export function showChartPeriod(period: number) {
-  if (period === selectedPeriod) return;
+
   selectedPeriod = period;
   draw();
 }
