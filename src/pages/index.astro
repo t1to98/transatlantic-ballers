@@ -48,6 +48,16 @@ const data=[season.rows,...weeks.map(w=>standings([w]))];
   <img class="league-crest" src={crest.src} width="76" height="76" alt="" />
   <span>Transatlantic Ballers</span>
 </h1>
+<div class="refresh-info" role="status">
+  <a hidden id="refresh-status" href="https://github.com/t1to98/transatlantic-ballers/actions/workflows/backfill.yml"></a>
+  <span id="live-check"></span>
+  <a href="?refresh=1">Refresh scores</a>
+</div>
+<style>
+  .refresh-info {font-size: .8rem; margin: 0 0 1rem; line-height: 1.6}
+  .refresh-info a {color: inherit; text-underline-offset: 3px}
+  #refresh-status {color: #aa4517; font-weight: 650; margin-right: .4rem}
+</style>
 <section id="power" aria-labelledby="power-heading">
   <div class="section-heading">
     <h2 id="power-heading">Power rankings</h2>
@@ -103,12 +113,14 @@ const data=[season.rows,...weeks.map(w=>standings([w]))];
   <div id="point-tip" class="chart-tip" role="tooltip" hidden></div>
 </section>
 <footer><p><strong>How rankings work.</strong> The table ranks all 12 teams by their totals for the selected period and their actual FG% and FT%. Per game shows counting stats divided by player-games. The cell colors and roto scores follow the total ranks. The weekly chart and category spread compare per-game production. The rolling average covers the last two completed periods. Multi-week shooting percentages use total makes divided by total attempts. Ties share their occupied ranks. Each category earns 13 minus its rank in roto points, for a maximum of 96.</p>
-  <p>Fantrax stats last updated <time datetime={lastUpdate.updatedAt}>{updateLabel}</time>.</p>
+  <p>Saved Fantrax scores last updated <time datetime={lastUpdate.updatedAt}>{updateLabel}</time>.</p>
 </footer></main>
 <PeriodDialog options={options} selected={String(latest)} />
 {recent && <script type="application/json" id="recent-rows" set:html={JSON.stringify(recent.rows).replaceAll('<','\\u003c')}></script>}
 <script type="application/json" id="data" data-weeks={JSON.stringify(periods)} data-roster-base={rosterBase} set:html={JSON.stringify(data).replaceAll('<','\\u003c')}></script>
+<script type="application/json" id="saved-weeks" set:html={JSON.stringify(weeks).replaceAll('<','\\u003c')}></script>
 <script>
-  import '../scripts/league';
+  import {refresh} from '../scripts/freshness';
+  refresh().finally(() => import('../scripts/league'));
 </script>
 </body></html>

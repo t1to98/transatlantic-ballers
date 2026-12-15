@@ -2,28 +2,46 @@ name: Backfill Fantrax
 on:
   workflow_dispatch:
   schedule:
-    - cron: '17 * * 10-12 *'
-    - cron: '17 * * 1-3 *'
+    - cron: '17,47 * * 10-12 *'
+    - cron: '17,47 * * 1-3 *'
 permissions:
   contents: write
 concurrency: fantrax-ingestion
 jobs:
   ingest:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Check shooting calculations
-        run: node --test tests/shooting.test.ts
+      - name: Check scoring and refresh rules
+        run: node --test tests/*.test.ts
       - name: Fetch and validate historical weeks
         env:
           FULL_BACKFILL: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
-        run: node scripts/refresh.ts
+        run: |
+          for delay in 0 15 60; do
+            sleep "$delay"
+            if node scripts/refresh.ts; then exit 0; fi
+          done
+          echo "::error::Fantrax refresh failed three times. Keeping the last validated scores."
+          exit 1
       - name: Commit complete backfill
         run: |
           git add data/2026-27/raw data/2026-27/last-update.json
           git diff --cached --quiet && exit 0
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh validated Fantrax snapshots'
           git push
+
+      - name: Verify the published dashboard
+        run: |
+          stamp=$(node -p "require('./data/2026-27/last-update.json').updatedAt")
+          for attempt in {1..12}; do
+            if curl -fsS --max-time 10 https://transatlantic-ballers.vercel.app/ -o "$RUNNER_TEMP/dashboard.html" &&
+               grep -Fq "datetime=\"$stamp\"" "$RUNNER_TEMP/dashboard.html"; then exit 0; fi
+            sleep 10
+          done
+          echo "::error::The live dashboard does not show the expected saved scores from $stamp."
+          exit 1

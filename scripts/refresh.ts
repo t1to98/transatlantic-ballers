@@ -1,5 +1,5 @@
 import {readFile, writeFile} from 'node:fs/promises';
-import {request,normalize} from '../src/lib/fantrax.ts';
+import {request,normalize,validateReplacement} from '../src/lib/fantrax.ts';
 import {weeklyShooting, type VerifiedWeek} from '../src/lib/shooting.ts';
 const dir='data/2026-27/raw';
 const freshnessPath = 'data/2026-27/last-update.json';
@@ -12,7 +12,10 @@ const {resolvedWeeks}: {resolvedWeeks: VerifiedWeek[]} = JSON.parse(
 );
 const current=await request('getMatchupScores');
 const latest=normalize(current);
-const signature=w=>w.teams.map(t=>t.teamId).sort().join(',');
+if (await readFile(dir+'/week-'+(latest.period+1)+'.json','utf8').catch(e=>{
+  if(e.code==='ENOENT') return null;
+  throw e;
+})) throw Error('Fantrax returned an older scoring period');
 const baseline=normalize(await readFile(dir+'/week-1.json','utf8'),1);
 const pending=new Map();
 for(let p=1;p<=latest.period;p++){
@@ -21,9 +24,7 @@ for(let p=1;p<=latest.period;p++){
   if(old && p<latest.period-1 && !process.env.FULL_BACKFILL)continue;
   const raw=p===latest.period?current:await request('getMatchupScores',p);
   const week=normalize(raw,p);
-  if(signature(week)!==signature(baseline))throw Error('Unexpected participants in week '+p);
-  if(old && week.teams.every(t=>t.gamesPlayed===0) && normalize(old,p).teams.some(t=>t.gamesPlayed>0))
-    throw Error('Refusing empty replacement for week '+p);
+  validateReplacement(week,baseline,old ? normalize(old,p) : undefined);
   for (const team of week.teams) {
     const evidence = resolvedWeeks.find(v=>v.period===p && v.teamId===team.teamId);
     const shots = weeklyShooting(team, evidence);
