@@ -102,6 +102,34 @@
         "made": 64,
         "attempted": 80
       }
+    },
+    {
+      "period": 7,
+      "teamId": "tkwzhf4fmtx0u4jr",
+      "points": 589,
+      "threes": 42,
+      "fgPct": 0.5,
+      "ftPct": 0.705479,
+      "fg": {
+        "made": 222,
+        "attempted": 444
+      },
+      "ft": {
+        "made": 103,
+        "attempted": 146
+      },
+      "evidence": {
+        "source": "https://www.fantrax.com/fantasy/league/jdc94v3kmtvppxcs/standings;view=SEASON_STATS",
+        "observedDateUtc": "2026-12-19",
+        "throughPeriod": 8,
+        "matchupRevision": "d5fe84b",
+        "note": "Durant YTD included one additional made three vs the saved Week 8 snapshot. Only this Week 7 line matches both season percentages.",
+        "gamesPlayed": 277,
+        "points": 4561,
+        "threes": 471,
+        "fgPct": 0.448074,
+        "ftPct": 0.789946
+      }
     }
   ]
 }
