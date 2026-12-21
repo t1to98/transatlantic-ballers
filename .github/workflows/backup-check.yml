@@ -1,0 +1,31 @@
+name: Check Fantrax backup
+on:
+  workflow_dispatch:
+  schedule:
+    # Stagger this check away from the regular :17 and :47 refresh.
+    - cron: '9,39 * * 1-3,10-12 *'
+permissions:
+  actions: write
+concurrency: fantrax-backup-check
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Recover a delayed backup before the three-hour warning
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/backfill.yml/runs?branch=main&per_page=20")
+          if jq -e 'any(.workflow_runs[]; .status != "completed")' <<<"$runs" >/dev/null; then
+            echo "Backup already pending or running."
+            exit 0
+          fi
+          last=$(jq '[.workflow_runs[] | select(.conclusion == "success") | .updated_at | fromdateiso8601] | max // 0' <<<"$runs")
+          age=$(( ($(date +%s) - last) / 60 ))
+          echo "Last successful backup was $age minutes ago."
+          if (( age >= 90 )); then
+            gh workflow run backfill.yml --repo "$GITHUB_REPOSITORY" --ref main
+            echo "Requested a fresh validated Fantrax backup."
+          fi
