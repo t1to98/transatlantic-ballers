@@ -130,6 +130,33 @@
         "fgPct": 0.448074,
         "ftPct": 0.789946
       }
+    },
+    {
+      "period": 8,
+      "teamId": "gitafl16mu1g3xog",
+      "points": 640,
+      "threes": 82,
+      "fgPct": 0.473684,
+      "ftPct": 0.760563,
+      "fg": {
+        "made": 225,
+        "attempted": 475
+      },
+      "ft": {
+        "made": 108,
+        "attempted": 142
+      },
+      "evidence": {
+        "source": "Fantrax Season Stats",
+        "observedDateUtc": "2026-12-21",
+        "throughPeriod": 8,
+        "gamesPlayed": 314,
+        "points": 4606,
+        "threes": 591,
+        "fgPct": 0.455,
+        "ftPct": 0.792,
+        "note": "Only candidate matching both rounded percentages after adding 1391/3076 FG and 675/847 FT from weeks 1–7."
+      }
     }
   ]
 }

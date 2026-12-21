@@ -1,5 +1,6 @@
 ---
 import "@fontsource-variable/inter/wght.css";
+import {scoringWeeks} from '../lib/live';
 import { getImage } from 'astro:assets';
 import PeriodPicker from '../components/PeriodPicker.astro';
 import PeriodDialog from '../components/PeriodDialog.astro';
@@ -15,14 +16,16 @@ const updateLabel = new Intl.DateTimeFormat('en-US', {
 const crest = await getImage({ src: leagueCrest, width: 256, format: 'webp', quality: 90 });
 const raw=import.meta.glob('../../data/2026-27/raw/week-*.json',{eager:true,query:'?raw',import:'default'});
 const weeks=Object.entries(raw).map(([path,s])=>normalize(s as string,Number(path.match(/week-(\d+)/)![1]))).sort((a,b)=>a.period-b.period);
-const periods=weeks.map(w=>w.period);
+const visible=scoringWeeks(weeks);
+const current=weeks.at(-1)!.period;
+const periods=visible.map(w=>w.period);
 const season=seasonStandings(weeks,shootingVerification.resolvedWeeks);
 const recent = recentStandings(weeks, shootingVerification.resolvedWeeks);
 const latest = periods.at(-1)!;
 const weekOptions = [...periods].reverse().map(week => ({
   key: String(week),
   label: `Week ${week}`,
-  relative: week === latest ? 'This Week' : week === latest - 1 ? 'Last Week' : undefined,
+  relative: week === current ? 'This Week' : week === current - 1 ? 'Last Week' : undefined,
 }));
 const options = [
   { key: 'season', label: 'Season to date', note: season.note },
@@ -33,12 +36,12 @@ const options = [
   }] : []),
   ...weekOptions,
 ];
-const data=[season.rows,...weeks.map(w=>standings([w]))];
+const data=[season.rows,...visible.map(w=>standings([w]))];
 ---
 <html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width"/><title>Transatlantic Ballers · League rankings</title><link rel="stylesheet" href="/league.css"/></head>
 <body id="top">
 <nav aria-label="Rankings"><div class="nav-inner">
-  <PeriodPicker periods={periods} />
+  <PeriodPicker periods={periods} current={current} />
   <div class="nav-sections">
     <a href="#power" aria-current="location">Power</a><a href="#spread">Spread</a><a href="#motion">Weekly</a>
   </div>

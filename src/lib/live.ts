@@ -15,3 +15,10 @@ export function mergeLive(saved: Week[], response: {current: unknown; previous: 
   }
   return weeks;
 }
+
+// Keep the open period in the history for rolling averages. Do not plot
+// empty standings or switch the dashboard to them before the first game.
+export function scoringWeeks(weeks: Week[]) {
+  return weeks.length > 1 && weeks.at(-1)!.teams.every(t => t.gamesPlayed === 0)
+    ? weeks.slice(0,-1) : weeks;
+}

@@ -50,3 +50,14 @@ test('live rollover refreshes both weeks atomically and rejects stale or malform
   current.matchups[0].away.teamId = 'another';
   assert.throws(() => mergeLive(saved, {current, previous}), /participants/);
 });
+
+import {scoringWeeks} from '../src/lib/live.ts';
+test('empty rollover keeps the last results until games start without losing the open period',()=>{
+  const next={...played,period:2,teams:played.teams.map(t=>({...t,gamesPlayed:0}))};
+  const weeks=[played,next];
+  assert.deepEqual(scoringWeeks(weeks),[played]);
+  assert.equal(weeks.length,2);
+  assert.deepEqual(scoringWeeks([next]),[next]);
+  next.teams[1].gamesPlayed=1;
+  assert.deepEqual(scoringWeeks(weeks),weeks);
+});

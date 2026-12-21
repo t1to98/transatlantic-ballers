@@ -1,4 +1,4 @@
-import {mergeLive} from '../lib/live';
+import {mergeLive,scoringWeeks} from '../lib/live';
 import {recentStandings, seasonStandings, standings} from '../lib/rankings';
 import verification from '../../data/2026-27/shooting-verification.json';
 
@@ -52,10 +52,11 @@ async function monitor() {
 function install(weeks: ReturnType<typeof mergeLive>) {
   const season = seasonStandings(weeks, verification.resolvedWeeks);
   const recent = recentStandings(weeks, verification.resolvedWeeks);
-  const rows = [season.rows, ...weeks.map(w => standings([w]))];
+  const visible = scoringWeeks(weeks);
+  const rows = [season.rows, ...visible.map(w => standings([w]))];
 
   const option = (id: string) => document.querySelector<HTMLButtonElement>('[data-period="'+id+'"]');
-  const latest = weeks.at(-1)!.period;
+  const latest = visible.at(-1)!.period;
   if (!option(String(latest))) {
     const first = option(String(latest - 1))!;
     const next = first.cloneNode(true) as HTMLButtonElement;
@@ -63,12 +64,20 @@ function install(weeks: ReturnType<typeof mergeLive>) {
     next.dataset.label = 'Week ' + latest;
     next.firstChild!.textContent = next.dataset.label;
     first.before(next);
-    first.dataset.relative = 'Last Week';
-    first.querySelector('small')!.textContent = 'Last Week';
-    const older = option(String(latest - 2));
-    if (older) {
-      delete older.dataset.relative;
-      older.querySelector('small')?.remove();
+  }
+  const current = weeks.at(-1)!.period;
+  for (const {period} of visible.slice(-3)) {
+    const item = option(String(period))!;
+    const relative = period === current ? 'This Week' : period === current-1 ? 'Last Week' : '';
+    const label = item.querySelector('small');
+    if (relative) {
+      item.dataset.relative = relative;
+      const tag = label ?? document.createElement('small');
+      tag.textContent = relative;
+      if (!label) item.append(tag);
+    } else {
+      delete item.dataset.relative;
+      label?.remove();
     }
   }
   option('season')!.dataset.note = season.note;
@@ -78,7 +87,7 @@ function install(weeks: ReturnType<typeof mergeLive>) {
     option('recent')!.dataset.note = recent.range + '.' + (recent.rows.some(row => row.score === null)
       ? ' Some shooting totals are awaiting verification. Overall ranks need all eight categories.' : '');
   }
-  periodNumbers.splice(0, periodNumbers.length, ...weeks.map(w => w.period));
+  periodNumbers.splice(0, periodNumbers.length, ...visible.map(w => w.period));
   weeklyRows.splice(0, weeklyRows.length, ...rows.slice(1));
   rowsByPeriod.set('season', season.rows);
   periodNumbers.forEach((week, i) => rowsByPeriod.set(String(week), weeklyRows[i]));
