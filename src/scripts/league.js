@@ -36,7 +36,8 @@ function renderTable(){
     row.insertCell().append(roster);
     row.insertCell().textContent=t.byTotal.score??'—';
     row.insertCell().textContent=t.gp;
-    t.byTotal.ranks.forEach((r,i)=>{
+    const ranks=production?t.ranks:t.byTotal.ranks;
+    ranks.forEach((r,i)=>{
       const cell=row.insertCell();
       cell.className = rankTierClass(r);
       cell.append(detailButton(t,i,production));
@@ -46,6 +47,7 @@ function renderTable(){
     if(Number(button.dataset.sort)===sort)button.parentNode.setAttribute('aria-sort',ascending?'ascending':'descending');
     else button.parentNode.removeAttribute('aria-sort');
   }
+  document.getElementById('rank-key').textContent=production?'Rank per game':'Rank by totals';
   for(const id of ['rank','production'])document.getElementById(id).setAttribute('aria-pressed',String((id==='production')===production));
 }
 const picker = document.querySelector('.period-picker');
